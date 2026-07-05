@@ -72,12 +72,12 @@ ScrollTrigger.create({
   }
 });
 function cycleCaption(){
-  if(capIndex>=captions.length) { gsap.to(buildCaption,{opacity:0,duration:.6}); return; }
+  if(capIndex>=captions.length) { gsap.to(buildCaption,{opacity:0,duration:.5}); return; }
   buildCaption.textContent=captions[capIndex];
-  gsap.fromTo(buildCaption,{opacity:0},{opacity:1,duration:.5,onComplete:()=>{
+  gsap.fromTo(buildCaption,{opacity:0},{opacity:1,duration:.4,onComplete:()=>{
     setTimeout(()=>{
-      gsap.to(buildCaption,{opacity:0,duration:.5,onComplete:()=>{capIndex++;cycleCaption();}});
-    },1100);
+      gsap.to(buildCaption,{opacity:0,duration:.4,onComplete:()=>{capIndex++;cycleCaption();}});
+    },750);
   }});
 }
 
