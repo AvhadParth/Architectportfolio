@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parth Avhad — The Architect of Realities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#FAFAFA;
+  --concrete:#E8E4DF;
+  --warm-grey:#B8B4AF;
+  --soft-black:#1A1916;
+  --warm-white:#FFF8F0;
+  --accent-blue:#6B9FD4;
+  --accent-warm:#D4A76A;
+  --accent-glass:rgba(255,255,255,0.12);
+  --aluminium:#C8C5C0;
+  --oak:#C9A876;
+  --steel:#8A8C8F;
+  --glow-blue:rgba(107,159,212,0.35);
+  --glow-warm:rgba(212,167,106,0.35);
+  --shadow-base:rgba(26,25,22,0.12);
+  --shadow-deep:rgba(26,25,22,0.35);
+  --room-light:0;
+  --bg:var(--void);
+  --fg:var(--soft-black);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:'Inter',system-ui,sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+  transition:background-color 1.2s ease, color .8s ease;
+}
+::selection{background:var(--soft-black);color:var(--warm-white);}
+a{color:inherit;text-decoration:none;}
+
+#three-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;display:block;}
+
+/* ---------- ACCESSIBILITY: FOCUS STATES ---------- */
+:focus-visible{outline:2px solid var(--accent-warm);outline-offset:3px;}
+.doorway:focus-visible, .lab-object:focus-visible, .eng-card:focus-visible, .rail-dot:focus-visible{
+  outline:2px solid var(--accent-warm);outline-offset:4px;
+}
+.skip-link{
+  position:absolute;left:-9999px;top:0;background:var(--soft-black);color:var(--warm-white);
+  padding:.6rem 1rem;z-index:9998;font-family:'JetBrains Mono',monospace;font-size:.75rem;
+}
+.skip-link:focus{left:12px;top:12px;}
+
+/* ---------- WIREFRAME / DEV MODE ---------- */
+body.wireframe-mode{background:#05070a;color:#8fd6ff;}
+body.wireframe-mode .room{background:transparent !important;border-top:1px solid rgba(143,214,255,.25);border-bottom:1px solid rgba(143,214,255,.25);}
+body.wireframe-mode .eng-card,body.wireframe-mode .doorway,body.wireframe-mode .lab-desk,body.wireframe-mode .sticky,body.wireframe-mode .blueprint,body.wireframe-mode .pv-sphere{
+  background:transparent !important;border:1px solid rgba(143,214,255,.4) !important;box-shadow:none !important;color:#8fd6ff !important;
+}
+body.wireframe-mode .mb-before,body.wireframe-mode .mb-after,body.wireframe-mode .metric-bar{background:transparent !important;border:1px solid rgba(143,214,255,.4);}
+body.wireframe-mode .chip{border-color:rgba(143,214,255,.5);}
+#dev-mode-tag{
+  position:fixed;top:14px;right:80px;z-index:600;font-family:'JetBrains Mono',monospace;font-size:.62rem;
+  letter-spacing:.15em;color:#8fd6ff;opacity:0;pointer-events:none;text-transform:uppercase;
+}
+body.wireframe-mode #dev-mode-tag{opacity:.8;}
+
+/* ---------- 404 / LOST ROOM ---------- */
+#lost-room{
+  position:fixed;inset:0;z-index:9500;background:#05060a;color:#e8e8e8;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  opacity:0;pointer-events:none;transition:opacity .5s ease;
+  font-family:'JetBrains Mono',monospace;text-align:center;
+}
+#lost-room.show{opacity:1;pointer-events:auto;}
+#lost-room .blink{display:inline-block;width:10px;height:1.4rem;background:#e8e8e8;margin-left:6px;animation:blink 1s step-end infinite;vertical-align:middle;}
+@keyframes blink{50%{opacity:0;}}
+#lost-room p{font-size:1rem;letter-spacing:.03em;max-width:520px;line-height:1.8;padding:0 2rem;}
+#lost-room .hint{margin-top:2rem;font-size:.65rem;opacity:.5;letter-spacing:.1em;text-transform:uppercase;}
+
+/* ---------- CURSOR ---------- */
+#cursor{
+  position:fixed;top:0;left:0;width:18px;height:18px;border-radius:50%;
+  border:1px solid var(--soft-black);
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .25s ease,height .25s ease,background-color .25s ease,border-color .4s ease;
+  mix-blend-mode:difference;
+}
+#cursor.magnet{width:52px;height:52px;background:var(--soft-black);}
+@media(hover:none){#cursor{display:none;}body{cursor:auto;}}
+
+/* ---------- SOUND TOGGLE ---------- */
+#sound-toggle{
+  position:fixed;bottom:28px;right:28px;z-index:500;
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--soft-black);
+  background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.05em;
+  opacity:.6;transition:opacity .3s ease, background .3s ease;
+}
+#sound-toggle:hover{opacity:1;}
+
+/* ---------- PROGRESS RAIL ---------- */
+#rail{
+  position:fixed;left:28px;top:50%;transform:translateY(-50%);
+  z-index:500;display:flex;flex-direction:column;gap:14px;
+  opacity:0;transition:opacity .6s ease;
+}
+#rail.show{opacity:1;}
+.rail-dot{width:6px;height:6px;border-radius:50%;background:var(--soft-black);opacity:.25;transition:opacity .3s ease, transform .3s ease;}
+.rail-dot.active{opacity:1;transform:scale(1.6);}
+
+section{position:relative;width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+
+/* ================= VOID ================= */
+#void{
+  background:transparent;
+  flex-direction:column;
+  overflow:hidden;
+}
+.void-text{
+  position:absolute;bottom:14%;left:50%;transform:translateX(-50%);
+  font-size:clamp(.9rem,1.2vw,1.1rem);
+  font-weight:300;letter-spacing:.08em;color:var(--soft-black);
+  opacity:0;font-style:italic;
+}
+.void-hint{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--warm-grey);opacity:0;}
+
+/* ================= CONSTRUCTION ================= */
+#construction{
+  background:transparent;
+  overflow:hidden;flex-direction:column;
+}
+.build-caption{position:absolute;top:14%;left:50%;transform:translateX(-50%);text-align:center;
+  font-size:clamp(1.4rem,3vw,2rem);font-weight:200;letter-spacing:.04em;opacity:0;color:var(--soft-black);}
+
+/* ================= CORRIDOR ================= */
+#corridor{
+  background:transparent;
+  flex-direction:column;overflow:hidden;
+}
+.corridor-title{font-size:clamp(2rem,5vw,3.4rem);font-weight:200;letter-spacing:.1em;text-transform:uppercase;text-align:center;margin-bottom:3rem;opacity:0;color:var(--warm-white);text-shadow:0 2px 30px rgba(0,0,0,.5);}
+.doorways{display:flex;gap:2.4vw;flex-wrap:wrap;justify-content:center;max-width:1200px;padding:0 5vw;}
+.doorway{
+  width:150px;height:230px;background:rgba(255,255,255,.06);
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.25);position:relative;cursor:pointer;color:var(--warm-white);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:1.4rem;
+  opacity:0;transform:translateY(40px);
+  transition:transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease, border-color .35s ease, background .35s ease;
+}
+.doorway:hover{transform:translateY(-10px);box-shadow:0 30px 60px rgba(0,0,0,.4);border-color:var(--warm-white);background:rgba(255,255,255,.12);}
+.doorway .icon{font-size:1.8rem;margin-bottom:1rem;}
+.doorway .label{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;}
+
+/* ================= CENTRAL LAB (HUB) ================= */
+#lab{
+  background:transparent;
+  flex-direction:column;padding:8vh 6vw;
+}
+.lab-grid{display:grid;grid-template-columns:1fr;max-width:640px;width:100%;align-items:center;}
+.lab-desk{background:rgba(20,18,14,.45);backdrop-filter:blur(8px);border-radius:4px;padding:2.4rem;box-shadow:0 30px 80px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);}
+.lab-object{padding:1rem 0;border-bottom:1px solid rgba(255,255,255,.15);cursor:pointer;transition:padding-left .25s ease;}
+.lab-object:last-child{border-bottom:none;}
+.lab-object:hover{padding-left:.6rem;}
+.lab-object h4{font-weight:500;font-size:.95rem;color:var(--warm-white);}
+.lab-object p{font-size:.75rem;color:rgba(255,248,240,.75);margin-top:.2rem;}
+.lab-heading{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:200;letter-spacing:.03em;margin-bottom:2rem;color:var(--warm-white);text-shadow:0 2px 24px rgba(0,0,0,.5);}
+.lab-heading em{font-style:italic;color:var(--accent-warm);}
+
+/* ================= ROOM SHELL (shared) ================= */
+.room{flex-direction:column;padding:10vh 6vw;transition:background-color 1.2s ease;}
+.room-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;opacity:.55;margin-bottom:1rem;}
+.room-title{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:200;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1rem;}
+.room-sub{max-width:560px;font-size:1rem;line-height:1.7;opacity:.75;margin-bottom:4rem;}
+
+/* ---- Engineering Bay ---- */
+#engineering{background:#12161c;color:var(--warm-white);}
+.eng-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6rem;max-width:1100px;width:100%;}
+.eng-card{
+  border:1px solid rgba(107,159,212,.25);background:rgba(255,255,255,.02);
+  padding:2rem;border-radius:2px;position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.16,1,.3,1), border-color .35s ease, background .35s ease;
+}
+.eng-card:hover{transform:translateY(-6px);border-color:var(--accent-blue);background:rgba(107,159,212,.06);}
+.eng-card::before{content:'';position:absolute;top:0;left:0;width:2px;height:0;background:var(--accent-blue);transition:height .4s ease;}
+.eng-card:hover::before{height:100%;}
+.eng-card .tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.15em;color:var(--accent-blue);text-transform:uppercase;}
+.eng-card h3{font-size:1.5rem;font-weight:400;margin:.6rem 0 .8rem;}
+.eng-card p{font-size:.85rem;line-height:1.6;opacity:.7;margin-bottom:1.2rem;}
+.eng-metrics{display:flex;gap:1.6rem;flex-wrap:wrap;}
+.eng-metric{font-family:'JetBrains Mono',monospace;}
+.eng-metric .num{font-size:1.3rem;color:var(--accent-blue);display:block;}
+.eng-metric .lbl{font-size:.62rem;opacity:.55;letter-spacing:.1em;}
+.eng-stack{margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;opacity:.5;letter-spacing:.03em;}
+
+/* ---- Design Studio ---- */
+#design{background:var(--warm-white);}
+.design-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;max-width:1100px;width:100%;align-items:center;}
+.pv-sphere{
+  width:100%;aspect-ratio:1/1;max-width:340px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ffffff, #e7e2d8 60%, #cfc7b7);
+  box-shadow:0 40px 90px var(--shadow-base), inset -20px -20px 60px rgba(0,0,0,.06);
+  position:relative;margin:0 auto;
+}
+.fidelity-track{display:flex;gap:.6rem;margin-top:1.6rem;}
+.fidelity-step{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.1em;
+  padding:.5rem 0;border-bottom:2px solid rgba(26,25,22,.15);opacity:.5;transition:opacity .3s ease,border-color .3s ease;}
+.fidelity-step.on{opacity:1;border-color:var(--accent-warm);}
+.design-detail h3{font-size:1.8rem;font-weight:400;margin-bottom:1rem;}
+.design-detail p{line-height:1.75;opacity:.75;margin-bottom:1rem;}
+.chip-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.2rem;}
+.chip{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.35rem .7rem;border:1px solid rgba(26,25,22,.2);border-radius:20px;}
+
+/* ---- AI Lab ---- */
+#ailab{background:#eef2f8;}
+.net-vis{width:100%;max-width:900px;height:220px;position:relative;margin:0 auto 3rem;}
+.net-vis svg{width:100%;height:100%;}
+.pipeline{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;max-width:900px;font-family:'JetBrains Mono',monospace;font-size:.7rem;}
+.pipe-step{padding:.6rem 1rem;border:1px solid rgba(107,159,212,.4);border-radius:20px;background:rgba(107,159,212,.08);}
+.pipe-arrow{opacity:.4;}
+.loss-wrap{margin-top:3rem;max-width:700px;width:100%;}
+.loss-caption{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.08em;opacity:.55;margin-bottom:.8rem;text-transform:uppercase;}
+.loss-svg{width:100%;height:auto;}
+#lossPath{stroke-dasharray:900;stroke-dashoffset:900;}
+.loss-metric{margin-top:1rem;font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--accent-blue);}
+.loss-metric span{display:block;font-size:.62rem;opacity:.55;letter-spacing:.08em;text-transform:uppercase;margin-top:.2rem;}
+
+/* ---- Analytics ---- */
+#analytics{background:#20180f;color:var(--warm-white);}
+.metric-pair{display:flex;align-items:flex-end;gap:2.4rem;max-width:900px;}
+.metric-bar{width:70px;border-radius:2px 2px 0 0;transition:height .4s ease;}
+.mb-before{height:200px;background:linear-gradient(180deg,var(--accent-warm),#7a5c30);}
+.mb-after{height:140px;background:linear-gradient(180deg,#f0c98a,var(--accent-warm));}
+.metric-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;opacity:.7;margin-top:.6rem;text-align:center;}
+.gh-panel{margin-top:3.5rem;max-width:700px;width:100%;}
+.gh-caption{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.08em;opacity:.55;margin-bottom:.9rem;text-transform:uppercase;}
+.gh-grid{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;}
+.gh-cell{aspect-ratio:1/1;background:rgba(212,167,106,.12);border-radius:1px;}
+.gh-cell.l1{background:rgba(212,167,106,.35);}
+.gh-cell.l2{background:rgba(212,167,106,.6);}
+.gh-cell.l3{background:rgba(212,167,106,.9);}
+
+/* ---- Experimental ---- */
+#experimental{background:#241c14;color:var(--warm-white);}
+.sticky-field{display:flex;gap:1.4rem;flex-wrap:wrap;max-width:1000px;}
+.sticky{background:#f4e2a1;color:#241c14;padding:1.4rem;width:220px;min-height:150px;
+  font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.5;
+  transform:rotate(var(--r,-2deg));box-shadow:0 14px 30px rgba(0,0,0,.35);}
+.sticky:nth-child(2){--r:2deg;background:#a1d4f4;}
+.sticky:nth-child(3){--r:-1.5deg;background:#d6f4a1;}
+.half-built{margin-top:3rem;max-width:420px;width:100%;border:1px dashed rgba(255,255,255,.25);padding:1.4rem;background:rgba(255,255,255,.02);}
+.hb-bar{height:14px;width:40%;background:rgba(255,255,255,.15);border-radius:2px;margin-bottom:1rem;}
+.hb-row{display:flex;gap:.8rem;margin-bottom:.8rem;}
+.hb-box{flex:1;height:50px;border:1px dashed rgba(255,255,255,.25);border-radius:2px;}
+.hb-box.small{flex:0 0 40px;}
+.hb-line{height:8px;width:100%;background:rgba(255,255,255,.12);border-radius:2px;}
+.hb-line.short{width:55%;}
+.hb-todo{margin-top:1rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent-warm);opacity:.8;}
+.note-input-wrap{margin-top:3rem;display:flex;gap:.8rem;flex-wrap:wrap;max-width:600px;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+#note-input{flex:1;min-width:220px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);
+  color:var(--warm-white);font-family:'Inter';padding:.6rem 0;font-size:.9rem;}
+#note-input:focus{outline:none;border-color:var(--accent-warm);}
+#note-submit{background:var(--accent-warm);border:none;padding:.6rem 1.4rem;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.1em;cursor:pointer;text-transform:uppercase;}
+#note-echo{margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;opacity:0;}
+
+/* ================= CONTACT SITE ================= */
+#contact{
+  background:linear-gradient(180deg,#3a2a1a 0%, #6b4a28 55%, #c98a4a 100%);
+  color:var(--warm-white);flex-direction:column;text-align:center;overflow:hidden;
+}
+.blueprint{
+  background:rgba(20,40,70,.55);border:1px solid rgba(255,255,255,.25);
+  padding:3rem 3.4rem;max-width:640px;font-family:'JetBrains Mono',monospace;
+  box-shadow:0 60px 120px rgba(0,0,0,.4);
+}
+.blueprint p{font-size:1.05rem;line-height:2;letter-spacing:.02em;}
+.blueprint p.emph{color:var(--accent-warm);margin-top:1rem;}
+.contact-links{display:flex;gap:2.2rem;margin-top:3rem;flex-wrap:wrap;justify-content:center;}
+.contact-links a{font-family:'JetBrains Mono',monospace;font-size:.85rem;letter-spacing:.03em;
+  border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:.2rem;transition:border-color .3s ease,opacity .3s ease;}
+.contact-links a:hover{border-color:var(--warm-white);opacity:.8;}
+.contact-foot{margin-top:5rem;font-size:.62rem;letter-spacing:.15em;opacity:.5;font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+
+@media(max-width:820px){
+  .lab-grid, .design-layout, .eng-grid{grid-template-columns:1fr;}
+  .doorways{gap:3vw;}
+  .room-title{font-size:clamp(2rem,9vw,3rem);}
+  #rail{display:none;}
+  .net-vis{height:160px;}
+}
+@media(max-width:480px){
+  .doorway{width:120px;height:180px;}
+  .blueprint{padding:2rem 1.6rem;}
+  .contact-links{gap:1.2rem;}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#contact">Skip to contact</a>
+<canvas id="three-canvas"></canvas>
+<div id="cursor"></div>
+<div id="dev-mode-tag">Wireframe mode — Konami code active</div>
+<div id="lost-room" role="dialog" aria-label="Hidden room">
+  <p>You found the room that doesn't exist yet.<span class="blink"></span></p>
+  <div class="hint">Press Escape, or click anywhere, to leave</div>
+</div>
+<button id="sound-toggle" aria-label="toggle sound">◌</button>
+<div id="rail"></div>
+
+<!-- ============ VOID ============ -->
+<section id="void">
+  <div class="void-text" id="voidText">Nothing exists yet.</div>
+  <div class="void-hint" id="voidHint">click to begin</div>
+</section>
+
+<!-- ============ CONSTRUCTION ============ -->
+<section id="construction">
+  <div class="build-caption" id="buildCaption">A floor. A foundation.</div>
+</section>
+
+<!-- ============ CORRIDOR ============ -->
+<section id="corridor">
+  <div class="corridor-title" id="corridorTitle">Five Doors. One Builder.</div>
+  <div class="doorways" id="doorways">
+    <div class="doorway" data-room="design" tabindex="0" role="button" aria-label="Enter Design Studio"><div class="icon">✎</div><div class="label">Design Studio</div></div>
+    <div class="doorway" data-room="engineering" tabindex="0" role="button" aria-label="Enter Engineering Bay"><div class="icon">⌁</div><div class="label">Engineering Bay</div></div>
+    <div class="doorway" data-room="ailab" tabindex="0" role="button" aria-label="Enter AI Lab"><div class="icon">◈</div><div class="label">AI Lab</div></div>
+    <div class="doorway" data-room="analytics" tabindex="0" role="button" aria-label="Enter Analytics Room"><div class="icon">▤</div><div class="label">Analytics Room</div></div>
+    <div class="doorway" data-room="experimental" tabindex="0" role="button" aria-label="Enter Experimental Lab"><div class="icon">✦</div><div class="label">Experimental Lab</div></div>
+  </div>
+</section>
+
+<!-- ============ CENTRAL LAB / HUB ============ -->
+<section id="lab">
+  <div class="lab-grid">
+    <div>
+      <div class="lab-heading">The <em>Central Lab.</em><br>Where the work happens.</div>
+      <div class="lab-desk">
+        <div class="lab-object" data-scroll="design" tabindex="0" role="button" aria-label="Go to Design Studio">
+          <h4>Sketchbook</h4><p>Wireframes, mid-thought → Design Studio</p>
+        </div>
+        <div class="lab-object" data-scroll="engineering" tabindex="0" role="button" aria-label="Go to Engineering Bay">
+          <h4>MacBook — GitHub activity</h4><p>Commits in flight → Engineering Bay</p>
+        </div>
+        <div class="lab-object" data-scroll="ailab" tabindex="0" role="button" aria-label="Go to AI Lab">
+          <h4>Lab notebook</h4><p>Models, curves, pipelines → AI Lab</p>
+        </div>
+        <div class="lab-object" data-scroll="analytics" tabindex="0" role="button" aria-label="Go to Analytics Room">
+          <h4>Dashboard monitor</h4><p>Visitor & operational data → Analytics Room</p>
+        </div>
+        <div class="lab-object" id="aviation-egg" tabindex="0" role="button" aria-label="Aviation easter egg, click three times">
+          <h4>Aviation magazine ✈</h4><p>Click three times. See what happens.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESIGN STUDIO ============ -->
+<section id="design" class="room">
+  <div class="room-eyebrow">Room 01 · 3200K · Warm Oak</div>
+  <div class="room-title">Design Studio</div>
+  <div class="room-sub">Where interfaces get sketched before they get built. Figma boards, typography walls, and one project that started as a paper sketch.</div>
+  <div class="design-layout">
+    <div>
+      <div class="pv-sphere"></div>
+      <div class="fidelity-track">
+        <div class="fidelity-step">Sketch</div>
+        <div class="fidelity-step">Wireframe</div>
+        <div class="fidelity-step">Prototype</div>
+        <div class="fidelity-step">Hi-Fi</div>
+        <div class="fidelity-step on">Production</div>
+      </div>
+    </div>
+    <div class="design-detail">
+      <h3>PureVital</h3>
+      <p>A wellness platform built in React on top of a full Figma design system — components, variants, and user flows kept in sync from the first sketch to the shipped screen.</p>
+      <p>15+ screens, one consistent design language, accessibility considered from the wireframe stage rather than bolted on at the end.</p>
+      <div class="chip-row">
+        <span class="chip">React</span><span class="chip">Figma</span><span class="chip">Design Systems</span><span class="chip">Accessibility</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENGINEERING BAY ============ -->
+<section id="engineering" class="room">
+  <div class="room-eyebrow">Room 02 · 4000K · Concrete & Blue Light</div>
+  <div class="room-title">Engineering Bay</div>
+  <div class="room-sub">Full-stack builds — where the MERN stack, ML models, and security architecture actually get assembled.</div>
+  <div class="eng-grid">
+
+    <div class="eng-card">
+      <span class="tag">Fake News Detection</span>
+      <h3>FactMatrix</h3>
+      <p>Real-time fake news detection using NLP to cross-reference article credibility against multiple live news sources simultaneously.</p>
+      <div class="eng-metrics">
+        <div class="eng-metric"><span class="num">&lt;2s</span><span class="lbl">detection time</span></div>
+        <div class="eng-metric"><span class="num">5+</span><span class="lbl">sources cross-checked</span></div>
+      </div>
+      <div class="eng-stack">React · Node.js · Express · MongoDB · NLP</div>
+    </div>
+
+    <div class="eng-card">
+      <span class="tag">Smart India Hackathon</span>
+      <h3>PhishGuard</h3>
+      <p>AI-powered phishing detection analyzing URLs, email headers, and web content in real time to stop credential theft before it happens.</p>
+      <div class="eng-metrics">
+        <div class="eng-metric"><span class="num">94%</span><span class="lbl">model accuracy</span></div>
+        <div class="eng-metric"><span class="num">50k+</span><span class="lbl">training samples</span></div>
+      </div>
+      <div class="eng-stack">Python · Flask · React · ML Classifier</div>
+    </div>
+
+    <div class="eng-card">
+      <span class="tag">Security-First</span>
+      <h3>SecureNest</h3>
+      <p>A MERN application with JWT auth, bcrypt hashing, and encrypted storage — three concentric layers, each one a checkpoint.</p>
+      <div class="eng-metrics">
+        <div class="eng-metric"><span class="num">RBAC</span><span class="lbl">access control</span></div>
+        <div class="eng-metric"><span class="num">JWT</span><span class="lbl">+ bcrypt</span></div>
+      </div>
+      <div class="eng-stack">MongoDB · Express · React · Node.js</div>
+    </div>
+
+    <div class="eng-card">
+      <span class="tag">In Progress · Civic Tech</span>
+      <h3>GovSchemes Finder</h3>
+      <p>Matches Indian citizens with the government schemes they actually qualify for — AES-256 encryption, DPDP Act 2023 compliance, and a multilingual Claude API layer underneath a privacy rights dashboard.</p>
+      <div class="eng-metrics">
+        <div class="eng-metric"><span class="num">AES-256</span><span class="lbl">encryption</span></div>
+        <div class="eng-metric"><span class="num">DPDP</span><span class="lbl">2023 compliant</span></div>
+      </div>
+      <div class="eng-stack">MERN · Claude API · MongoDB Atlas</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ AI LAB ============ -->
+<section id="ailab" class="room">
+  <div class="room-eyebrow">Room 03 · 5000K · Clinical White</div>
+  <div class="room-title">AI Lab</div>
+  <div class="room-sub">Not sci-fi — nature documentary. The models behind FactMatrix and PhishGuard, shown as what they actually do.</div>
+  <div class="net-vis"><svg viewBox="0 0 900 220" preserveAspectRatio="xMidYMid meet" id="netSvg"></svg></div>
+  <div class="pipeline">
+    <div class="pipe-step">Sentence in</div><div class="pipe-arrow">→</div>
+    <div class="pipe-step">Pattern &amp; source analysis</div><div class="pipe-arrow">→</div>
+    <div class="pipe-step">Cross-reference (5+ sources)</div><div class="pipe-arrow">→</div>
+    <div class="pipe-step">Credible / Suspect</div>
+  </div>
+  <div class="loss-wrap">
+    <div class="loss-caption">PhishGuard classifier — training loss, 50k+ samples</div>
+    <svg viewBox="0 0 700 140" class="loss-svg" id="lossSvg">
+      <line x1="0" y1="130" x2="700" y2="130" stroke="#6B9FD4" stroke-width="1" opacity="0.25"/>
+      <path id="lossPath" d="M0,20 C120,40 180,90 260,105 C360,118 420,122 500,126 C560,128 620,129 700,130"
+        fill="none" stroke="#6B9FD4" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="loss-metric">94% <span>final validation accuracy</span></div>
+  </div>
+</section>
+
+<!-- ============ ANALYTICS ============ -->
+<section id="analytics" class="room">
+  <div class="room-eyebrow">Room 04 · 3500K · Dark Oak & Brass</div>
+  <div class="room-title">Analytics Room</div>
+  <div class="room-sub">Operational data from MuSo (Museum of Solutions, a JSW initiative), and one number that mattered at DigiFalx.</div>
+  <div class="metric-pair" id="metricPair">
+    <div>
+      <div class="metric-bar mb-before" id="barBefore"></div>
+      <div class="metric-label">Before</div>
+    </div>
+    <div>
+      <div class="metric-bar mb-after" id="barAfter"></div>
+      <div class="metric-label">After — page load ↓30%</div>
+    </div>
+  </div>
+  <div class="gh-panel">
+    <div class="gh-caption">github.com/AvhadParth — recent activity</div>
+    <div class="gh-grid" id="ghGrid"></div>
+  </div>
+</section>
+
+<!-- ============ EXPERIMENTAL ============ -->
+<section id="experimental" class="room">
+  <div class="room-eyebrow">Room 05 · 2700K · Unfinished, on purpose</div>
+  <div class="room-title">Experimental Lab</div>
+  <div class="room-sub">Sketches, half-built ideas, sticky notes. What's next hasn't been decided yet — that's the point.</div>
+  <div class="sticky-field">
+    <div class="sticky">What if AI could predict which schemes a citizen qualifies for before they ask?</div>
+    <div class="sticky">Real-time collaborative design system for teams that can't afford Figma.</div>
+    <div class="sticky">Privacy-first analytics — no cookies, no tracking, just patterns.</div>
+  </div>
+  <div class="half-built">
+    <div class="hb-bar"></div>
+    <div class="hb-row"><div class="hb-box"></div><div class="hb-box small"></div></div>
+    <div class="hb-row"><div class="hb-line"></div></div>
+    <div class="hb-row"><div class="hb-line short"></div></div>
+    <div class="hb-todo">// TODO: wire this up to something real</div>
+  </div>
+  <div class="note-input-wrap">
+    <label for="note-input" class="sr-only">Leave a note on the wall</label>
+    <input id="note-input" type="text" placeholder="Leave a note on the wall...">
+    <button id="note-submit">Pin it</button>
+  </div>
+  <div id="note-echo"></div>
+</section>
+
+<!-- ============ CONTACT SITE ============ -->
+<section id="contact">
+  <div class="blueprint">
+    <p>The next project hasn't been built yet.</p>
+    <p class="emph">Maybe we'll build it together.</p>
+  </div>
+  <div class="contact-links">
+    <a href="mailto:avhadparth04@gmail.com">avhadparth04@gmail.com</a>
+    <a href="https://github.com/AvhadParth" target="_blank">github.com/AvhadParth</a>
+    <a href="https://linkedin.com/in/parth-avhad" target="_blank">linkedin.com/in/parth-avhad</a>
+  </div>
+  <div class="contact-foot">Parth Avhad — Mumbai, India</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="three-scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
